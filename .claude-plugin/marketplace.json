@@ -12,7 +12,7 @@
       "source": "./",
       "displayName": "Gauntlet Loop",
       "description": "Turn any quality-sensitive goal into a Gauntlet Loop: pick a concrete quality bar the agent can inspect, then write a short prompt that fans out builder/critic subagent pairs and loops until the output beats the bar in blind comparison.",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "author": {
         "name": "ugulay",
         "url": "https://github.com/ugulay"

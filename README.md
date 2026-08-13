@@ -148,14 +148,6 @@ Two fields in `SKILL.md` are deliberate:
 
 ---
 
-## Two shapes: autonomous and supervised
-
-Most of the elements above exist because nobody is watching. If you'll be at the keyboard anyway, you are a better stopping condition than any rule the prompt can carry, and a cheaper filter than a critic that judges every piece every round.
-
-The supervised shape keeps only the bar and the critic — one piece at a time, the builder works, a fresh critic inspects and names the gap, you call the next round. No lead, no fan-out, no reconcile pass, no progress page, no stopping condition. It costs roughly half an autonomous run, and the half it drops is critics grading work you'd have waved through.
-
-It isn't the lesser version — it's the same loop with a person in the seat the stopping condition was invented to fill. Pick the autonomous shape when the run happens overnight, or when there are more pieces than you'll sit through; pick supervised when you'd be watching regardless. The skill asks which you want when it isn't obvious.
-
 ## Anti-patterns the skill guards against
 
 - **Writing a spec instead of a bar.** If the prompt describes features, it has reverted to normal prompting.

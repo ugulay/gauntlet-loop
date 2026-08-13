@@ -4,6 +4,24 @@ All notable changes to this plugin are documented here. The version numbers
 below match `version` in `.claude-plugin/plugin.json` and the marketplace entry —
 users only receive an update when that string changes.
 
+## 1.5.0
+
+Removes the supervised shape added in 1.4.0. It was a mistake.
+
+- **The supervised shape is gone.** It cut cost by putting the user back in the
+  seat the loop exists to empty. The pattern's whole claim is that a critic with
+  fresh context and a concrete bar iterates harder than a person will: it does
+  not tire, does not rationalise, and never decides the current version is good
+  enough. A user who has been looking at the work for three hours is the
+  friendly critic this skill already warns about, arriving with a different job
+  title. Framing them as a cheaper filter than a critic had it backwards —
+  cheaper, yes, and more forgiving, which is the thing being paid to avoid.
+- **The legitimate cost levers are the ones that leave the judgement loop
+  intact** and are already in 1.2 and 1.3: convergence as a stopping condition
+  the agent checks itself, persistent builders so nothing is re-derived, a
+  shared brief prefix, and a staggered launch. Those cut spend without touching
+  what the loop is for.
+
 ## 1.4.0
 
 Adds a supervised shape for runs the user will be watching anyway.

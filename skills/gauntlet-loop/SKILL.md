@@ -70,28 +70,6 @@ Do **not** specify: number of rounds, number of subagents, file structure, tech 
 
 Deliver the prompt in a fenced code block so it's one click to copy. Add at most two sentences after it.
 
-### Supervised runs drop most of the elements
-
-Elements 3 through 8 exist because nobody is watching. A user at the keyboard is a better stopping condition than any rule you can write, and a cheaper filter than a critic that judges every piece every round. Which shape they want changes the prompt more than the bar does, so ask when it isn't obvious: **is this meant to run while you're away, or beside you?**
-
-A supervised prompt keeps only the bar and the critic — one piece at a time, the builder works, a fresh critic inspects and names the gap, the user calls the next round. No lead, no fan-out, no reconcile pass, no progress page, no stopping condition. It costs roughly half an autonomous run, and the half it drops is critics grading work the user would have waved through:
-
-```
-Improve this synth's filter section until it sounds as good as Serum's.
-
-The bar: Serum's factory presets. Render both to audio and compare — spectrum,
-envelope, and by ear.
-
-Work on it, then spawn a critic with fresh context to inspect the actual output,
-compare it directly against the Serum reference — blind A/B where possible — and
-name the single biggest remaining gap. Show me the critic's verdict and your fix
-before starting another round.
-
-Ultrathink when a critic reports a gap you have already failed to close twice.
-```
-
-This is not the lesser version. It is the same loop with a person in the seat the stopping condition was invented to fill. Prefer the autonomous shape when the run happens overnight, or when there are more pieces than anyone will sit through.
-
 ### Reasoning budget — get the words right
 
 Matt's prompt ends with "use subagents and ultracode." Both words are real; both are routinely misused.
@@ -140,7 +118,7 @@ reports a gap you have already failed to close twice.
 
 ## Step 4 — Hand off
 
-Tell the user three things and stop: what the bar is, to run `/effort ultracode` before pasting if they are in Claude Code — skip this for a supervised prompt, which does not fan out — and where the loop stops — the condition you wrote into the prompt, plus the fact that they can halt it earlier. If they will run it unattended, a wall-clock cap on their side is worth setting on top of that condition, since a converging loop can still be an expensive one.
+Tell the user three things and stop: what the bar is, to run `/effort ultracode` before pasting if they are in Claude Code, and where the loop stops — the condition you wrote into the prompt, plus the fact that they can halt it earlier. If they will run it unattended, a wall-clock cap on their side is worth setting on top of that condition, since a converging loop can still be an expensive one.
 
 ## Anti-patterns
 
