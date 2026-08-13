@@ -1,0 +1,113 @@
+---
+name: gauntlet-loop
+description: Turn any quality-sensitive goal into a "Gauntlet Loop" — pick a concrete quality bar the agent can inspect, then write a short Matt Shumer-style prompt that has a lead agent fan out builder/critic subagent pairs and loop until the output beats the bar in blind comparison. Use this whenever the user says "gauntlet loop", or asks for a prompt for Claude Code / Codex / an agent to build, write, design, or research something to a high standard — and also whenever they say things like "make this as good as X", "AAA quality", "beat the competition", "keep iterating until it's perfect", or hand over a task where "good enough" clearly isn't the goal. Prefer this over writing a long detailed spec yourself.
+---
+
+# Gauntlet Loop
+
+A Gauntlet Loop is an agent-orchestration pattern from Matt Shumer's Claude-of-Duty prompt: instead of specifying *how* to build something, you give an agent a goal plus a **concrete quality bar it can look at**, and let critic subagents hammer the work until it wins a blind comparison against that bar.
+
+The insight worth protecting: the bar does the work, not the instructions. "Make it beautiful" produces nothing. "Compare it side by side with a real Call of Duty screenshot and tell me which looks better" produces relentless iteration, because the agent now has something external to lose against.
+
+Your job when this skill triggers is **not** to do the task. It is to produce a short prompt the user can paste into Claude Code, Codex, or a similar agent. Resist the urge to solve the problem yourself or to pad the prompt with architecture.
+
+## Step 1 — Pin the goal
+
+Restate the user's goal in one sentence, concrete enough that someone could tell whether it was achieved. If the goal is genuinely ambiguous in a way that changes the bar, ask one question. Otherwise proceed — the loop is meant to absorb ambiguity, not eliminate it upfront.
+
+## Step 2 — Choose the bar (the hard part)
+
+The bar is the single highest-leverage decision. A good bar is:
+
+- **Inspectable** — the agent can actually open it, render it, read it, or run it. Real Call of Duty screenshots work because a vision-capable subagent can look at them.
+- **Comparable** — the agent's output and the bar are the same *kind* of artifact, so an A/B is meaningful. A landing page vs. a landing page. A doc vs. a doc.
+- **Above target** — set it slightly out of reach. A bar you'd comfortably clear teaches the loop nothing.
+- **Singular** — one strong comp beats a rubric of twelve criteria. Rubrics get gamed; artifacts don't.
+
+If the user supplied references, use the strongest one and say why in one sentence. If they didn't, **propose one** rather than asking. Some patterns that play the Call-of-Duty role in other domains:
+
+| Goal | Bar that works |
+|---|---|
+| Web app / landing page | Screenshots of a best-in-class competitor's live page |
+| Game feel / visuals | Video or stills from the reference game |
+| Technical docs | Stripe / Twilio docs for the equivalent endpoint |
+| Design doc, spec, GDD | A published doc from a shipped product in the same genre |
+| Data visualisation | A specific FT, Economist, or NYT chart on similar data |
+| Copy / marketing | The competitor page that actually converts, or a top-voted example |
+| Code quality | A well-regarded open-source repo solving the same problem |
+| Research / analysis | A named analyst report or paper on the same question |
+
+When no artifact exists to compare against, fall back to a **measurement** that plays the same role: a test suite that must pass, a benchmark score to beat, logged traces compared against documented constants, a blind preference test against the user's current version. Never fall back to "make it high quality."
+
+State the bar in one sentence before writing the prompt, so the user can veto it.
+
+## Step 3 — Write the prompt
+
+Keep it short. Matt's original is eleven lines and prescribes nothing about architecture. Length is a failure mode here: every detail you add is a decision you've taken away from the agent.
+
+The prompt must carry these elements and little else:
+
+1. The goal, stated ambitiously
+2. The bar, named specifically, with where to find it
+3. Decompose into the smallest independently judgeable pieces — agent's choice how
+4. Fan out a **builder** and a **separate critic with fresh context** per piece
+5. Critic inspects the real output, compares directly against the bar, blind A/B where possible, names the single biggest remaining gap, sends it back
+6. Loop until the output wins or the user stops it
+7. A live progress page showing the work evolving
+8. A closing line on subagents and reasoning budget (see below)
+
+Do **not** specify: number of rounds, number of subagents, file structure, tech stack (unless the user named one), or the decomposition itself.
+
+Deliver the prompt in a fenced code block so it's one click to copy. Add at most two sentences after it.
+
+### Reasoning budget — get the word right
+
+Matt's prompt ends with "use subagents and ultracode." **"ultracode" is not a real command.** In Claude Code the keyword that raises the thinking budget is **`ultrathink`** (the escalation runs "think" < "think hard" < "ultrathink"). Copying "ultracode" verbatim does nothing.
+
+Spend the budget where it pays. The loop's work is carried by the builder/critic split and the comparison against the bar, not by deep thinking on every build step. Blanket `ultrathink` burns tokens on routine turns. Default closing line:
+
+```
+Use subagents. Ultrathink when planning the decomposition and when a critic
+reports a gap you have already failed to close twice.
+```
+
+The second condition is deliberate: repeated failure to close the same gap is the signal that the current framing is too narrow, and that is exactly where extra reasoning earns its cost.
+
+For Codex or other agents, `ultrathink` means nothing — the equivalent is a reasoning-effort flag whose name varies by model and version. Say so rather than guessing a flag.
+
+### Example
+
+Goal: *a browser-based synth that sounds professional.*
+
+```
+Build a browser synthesiser that sounds as good as Serum. Web Audio, single page.
+
+The bar: Serum's factory presets. Render your output to audio and compare
+against real Serum renders of the same patch — spectrum, envelope, and by ear.
+
+Break this into the smallest pieces that can be improved and judged
+independently. You decide what those are. For each one, fan out a builder and
+a separate critic with fresh context. The critic must inspect the actual output,
+compare it directly with the Serum reference — blind A/B where possible — name
+the single biggest remaining gap, and send it back for another round.
+
+Keep looping until our output wins. Maintain a live progress page showing how
+each piece is evolving.
+
+Use subagents. Ultrathink when planning the decomposition and when a critic
+reports a gap you have already failed to close twice.
+```
+
+## Step 4 — Hand off
+
+Tell the user two things and stop: what the bar is, and that they can stop the run at any point since the loop has no natural termination. If they seem likely to run it unattended, mention that a wall-clock or round budget is worth setting on their side.
+
+## Anti-patterns
+
+- **Writing a spec instead of a bar.** If your prompt describes features, you've reverted to normal prompting. The bar replaces the spec.
+- **A vague bar.** "Compare it to good AAA games" gives the critic nothing to open. Name the game, the page, the doc.
+- **A rubric.** Ten weighted criteria produce an agent optimising the rubric. One artifact produces an agent optimising the artifact.
+- **Prescribing the decomposition.** The agent sees the work; you don't.
+- **A friendly critic.** The critic must be a separate agent with fresh context and an adversarial brief, or it will rubber-stamp its own work.
+- **Blanket ultrathink.** Budget goes to planning and to repeated failures, not to every turn.
+- **Doing the task yourself.** The deliverable is the prompt.

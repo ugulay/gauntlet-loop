@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "gauntlet-loop",
+  "description": "Home of the Gauntlet Loop skill — turn a quality-sensitive goal into a builder/critic loop that iterates against a concrete, inspectable bar.",
+  "owner": {
+    "name": "ugulay",
+    "url": "https://github.com/ugulay"
+  },
+  "plugins": [
+    {
+      "name": "gauntlet-loop",
+      "source": "./",
+      "displayName": "Gauntlet Loop",
+      "description": "Turn any quality-sensitive goal into a Gauntlet Loop: pick a concrete quality bar the agent can inspect, then write a short prompt that fans out builder/critic subagent pairs and loops until the output beats the bar in blind comparison.",
+      "version": "1.0.0",
+      "author": {
+        "name": "ugulay",
+        "url": "https://github.com/ugulay"
+      },
+      "homepage": "https://github.com/ugulay/gauntlet-loop#readme",
+      "repository": "https://github.com/ugulay/gauntlet-loop",
+      "license": "MIT",
+      "category": "productivity",
+      "keywords": [
+        "prompt-engineering",
+        "agents",
+        "subagents",
+        "orchestration",
+        "quality",
+        "critic-loop",
+        "claude-code"
+      ],
+      "tags": [
+        "prompting",
+        "agents",
+        "quality",
+        "iteration"
+      ]
+    }
+  ]
+}
