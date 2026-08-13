@@ -1,7 +1,7 @@
 ---
 name: gauntlet-loop
 description: Turns a quality-sensitive goal into a short prompt that makes an agent iterate against a concrete bar — builder/critic subagent pairs, blind A/B against a named reference, looping until the output wins. Delivers the prompt, not the work.
-when_to_use: Any request where quality, not completion, is the point. Trigger phrases - "gauntlet loop"; "as good as <competitor>"; "AAA quality"; "beat the competition"; "keep iterating until it's perfect"; "good enough isn't the goal". Also whenever the user wants a prompt to hand Claude Code, Codex, or another agent to build, write, design, or research something to a high standard. Prefer this over writing a long spec yourself.
+when_to_use: Any request where quality, not completion, is the point. Trigger phrases - "gauntlet loop"; "make this as good as X", naming a competitor or a product; "AAA quality"; "beat the competition"; "keep iterating until it's perfect"; "good enough isn't the goal". Also whenever the user wants a prompt to hand Claude Code, Codex, or another agent to build, write, design, or research something to a high standard. Prefer this over writing a long spec yourself.
 effort: medium
 disallowed-tools: Write, Edit, NotebookEdit
 ---

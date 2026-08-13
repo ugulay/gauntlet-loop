@@ -4,6 +4,20 @@ All notable changes to this plugin are documented here. The version numbers
 below match `version` in `.claude-plugin/plugin.json` and the marketplace entry —
 users only receive an update when that string changes.
 
+## 1.2.1
+
+Makes the skill portable outside Claude Code.
+
+- **`scripts/export_agent_skill.py`** added. The Agent Skills spec allows only
+  `name`, `description`, `allowed-tools`, `compatibility`, `license`, and
+  `metadata`, so the 1.2.0 frontmatter -- which adds `when_to_use`, `effort`,
+  and `disallowed-tools` -- is rejected on upload to claude.ai. The script
+  derives the reduced variant, folding `when_to_use` into `description` and
+  copying the body verbatim, so the uploadable copy cannot drift from this one.
+- **Angle brackets removed from `when_to_use`.** The spec forbids `<` and `>`
+  in a description; `"as good as <competitor>"` is now `"make this as good as
+  X", naming a competitor or a product`. Re-scored at 11/12, unchanged.
+
 ## 1.2.0
 
 Gives the generated loop a floor, cuts the skill's own reasoning cost, and adds

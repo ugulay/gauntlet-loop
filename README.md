@@ -169,8 +169,9 @@ skills/
 evals/
   trigger-cases.json   # prompts the skill must fire on, and must not
 scripts/
-  validate.py          # manifest + skill frontmatter checks (stdlib only)
-  trigger_eval.py      # scores trigger accuracy against the cases
+  validate.py            # manifest + skill frontmatter checks (stdlib only)
+  trigger_eval.py        # scores trigger accuracy against the cases
+  export_agent_skill.py  # derives the claude.ai-uploadable variant
 ```
 
 Run the static checks with `python3 scripts/validate.py`. They also run on every push via GitHub Actions. If you have the Claude Code CLI, `claude plugin validate .` gives you the official validator on top.
@@ -195,6 +196,18 @@ python3 scripts/trigger_eval.py --skill-dir /tmp/old/gauntlet-loop
 The negative cases are the half that matters. A description that fires on everything is worse than one that fires on nothing, because it hijacks turns that were never about quality.
 
 Each run costs real tokens — one headless agent turn per case, per repetition — so it is a pre-release check, not something to wire into CI.
+
+## Using it outside Claude Code
+
+The skill in `skills/` targets Claude Code and uses three frontmatter fields the [Agent Skills](https://agentskills.io) spec doesn't define — `when_to_use`, `effort`, and `disallowed-tools`. Uploading it unchanged to claude.ai is rejected. Generate the reduced variant instead:
+
+```bash
+python3 scripts/export_agent_skill.py        # writes dist/gauntlet-loop/SKILL.md
+```
+
+It folds `when_to_use` into `description` (which is where Claude Code concatenates it anyway, so triggering is unaffected) and drops the other two, copying the body verbatim. Package the result with the [skill-creator](https://github.com/anthropics/skills) packager and upload the `.skill` file at [claude.ai skill settings](https://claude.ai/settings/capabilities).
+
+Generating this rather than keeping a second copy by hand is the point — the two drift, and the uploaded version ends up teaching something the repo already corrected.
 
 ## Contributing
 
