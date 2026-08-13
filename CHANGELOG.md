@@ -4,6 +4,21 @@ All notable changes to this plugin are documented here. The version numbers
 below match `version` in `.claude-plugin/plugin.json` and the marketplace entry —
 users only receive an update when that string changes.
 
+## 1.6.1
+
+- **README: a "Running on Opus 5 and Fable 5" section.** Documents the subset
+  of these models' behavior that actually bites a long unattended tool-heavy
+  run: disabling thinking silently turns tool calls into plain text that never
+  execute, `ultracode` versus a deliberate step down, self-verification
+  instructions now causing over-verification, delegation running hot rather than
+  cold, longer written output, and Opus 5's separate rate-limit bucket. Plus the
+  two Fable 5 findings that independently justify the skill's existing shape —
+  long-lived async subagents beating spawn-and-block, and over-prescriptive
+  prompts reducing quality.
+- Deliberately README-only. Model-specific guidance in `SKILL.md` would be baked
+  into every generated prompt and would date silently; documentation is
+  versioned and easy to correct.
+
 ## 1.6.0
 
 Guards the two ways an unattended loop fails on current frontier models.

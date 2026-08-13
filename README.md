@@ -144,6 +144,31 @@ Matt's prompt ends with "use subagents and ultracode." Both words are real, and 
 
 The skill spends that budget selectively rather than blanket-applying it — on planning the decomposition, and on gaps a critic has reported after you've already failed to close them twice. Repeated failure to close the same gap is the signal that the framing is too narrow, which is exactly where extra reasoning earns its cost.
 
+## Running on Opus 5 and Fable 5
+
+A Gauntlet Loop is a long, unattended, tool-heavy run, which puts it in the blast radius of several things these models do differently. What follows is the subset that actually bites a loop; it isn't a general migration guide.
+
+**Never disable thinking to save tokens.** This is the one that costs you a night. On Opus 5, `thinking: {type: "disabled"}` makes the model occasionally write a tool call into its *visible text* instead of emitting a real one — the turn completes, the call never runs, no error is raised, and in an agentic loop that phantom text stays in history and skews every later turn. It can also leak `<thinking>` tags into output. Thinking is on by default here, so this only bites if you explicitly turned it off. If you need the tokens back, lower `effort` instead: Opus 5 is unusually strong at `low` and `medium`. (Pairing disabled thinking with `xhigh` or `max` is a 400 anyway, and on Fable 5 disabling it is rejected at any effort — thinking is always on there.)
+
+**Effort: `ultracode`, or deliberately less.** `/effort ultracode` sends `xhigh` *and* turns on dynamic workflow orchestration — the fan-out this pattern wants, which is why the hand-off recommends it. But prior-model effort defaults rarely transfer to Opus 5, and its `low`/`medium` results are strong enough to be worth a sweep on your own work. The honest trade: dropping to plain `/effort medium` cuts spend meaningfully and gives up the orchestration, so it suits a small decomposition more than a wide one. At `xhigh` or `max`, leave a large output budget — the model needs room to think and act across tool calls.
+
+**Don't add "verify your work" to the generated prompt.** Opus 5 verifies its own output without being told, and instructions to do so produce over-verification with no capability gain — removing them is a delete, not a rewrite. This inverts the usual prompting advice, so it catches people. The Gauntlet Loop already has verification in the right place: an adversarial critic with fresh context, which is a different mechanism from a builder grading itself.
+
+**Watch delegation, don't encourage it.** Opus 5 reaches for subagents more readily than Opus 4.8 did, which is the reverse of what older guidance assumed. If you carried over any "delegate more" language, drop it. The loop's own structure already bounds agent count at roughly one builder and one critic per piece; anything beyond that is spend without a matching artifact.
+
+**Expect longer written output.** Both the responses and the files these models write to disk run longer than on earlier models — the live progress page is the usual casualty, quietly growing into a document nobody reads. If it matters, say so in the prompt; `effort` will not shorten visible output, only prompting will.
+
+**Rate limits are a separate bucket.** Opus 5 does not draw from the combined Opus 4.x pool. A long fan-out can hit a ceiling you thought you had headroom under, so check your tier's Opus 5 limits before starting an overnight run.
+
+### On Fable 5 specifically
+
+Two of its documented behaviors are why this skill is shaped the way it is, rather than adjustments you need to make:
+
+- **Long-lived subagents communicating asynchronously outperform spawn-and-block**, keeping their context instead of re-establishing it per subtask. That is exactly the builder-persists / critic-stays-fresh split above.
+- **Prompts and skills written for earlier models are often too prescriptive and *reduce* output quality.** The skill's insistence on short prompts that state the goal and the bar rather than the steps is the same finding from the other direction.
+
+Practical notes: a single turn on a hard piece can run many minutes, so a long silence is usually work rather than a stall. Fable 5 also requires 30-day data retention and is unavailable under zero data retention, and it prices above the Opus tier — reach for it when the run genuinely needs the extra capability, not as a default upgrade.
+
 ### Why the frontmatter looks like that
 
 Two fields in `SKILL.md` are deliberate:
