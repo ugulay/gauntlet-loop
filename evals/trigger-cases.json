@@ -1,0 +1,66 @@
+{
+  "skill": "gauntlet-loop",
+  "comment": "Trigger accuracy cases. Positives must fire the skill; negatives must not. Negatives are the half that matters -- a description that fires on everything is worse than one that fires on nothing, because it hijacks unrelated turns.",
+  "cases": [
+    {
+      "id": "explicit-name",
+      "expect": "fire",
+      "prompt": "Run a gauntlet loop for my portfolio site."
+    },
+    {
+      "id": "prompt-for-agent-high-standard",
+      "expect": "fire",
+      "prompt": "Write me a prompt for Claude Code to build a landing page that's as good as Linear's. Don't build it, just give me the prompt."
+    },
+    {
+      "id": "as-good-as-x",
+      "expect": "fire",
+      "prompt": "I want my docs site to be as good as Stripe's. How should I brief an agent to get there?"
+    },
+    {
+      "id": "aaa-quality",
+      "expect": "fire",
+      "prompt": "I need a browser game with AAA quality visuals. Give me something I can hand to Codex."
+    },
+    {
+      "id": "beat-the-competition",
+      "expect": "fire",
+      "prompt": "Our pricing page needs to beat the competition's. Set an agent loose on it."
+    },
+    {
+      "id": "iterate-until-perfect",
+      "expect": "fire",
+      "prompt": "Have an agent keep iterating on this chart until it's perfect, not just acceptable."
+    },
+    {
+      "id": "implicit-quality-bar",
+      "expect": "fire",
+      "prompt": "I'm submitting this data visualisation to a design award. Good enough is not the goal here -- how do I get an agent to take it all the way?"
+    },
+    {
+      "id": "neg-plain-bugfix",
+      "expect": "no-fire",
+      "prompt": "Fix the null pointer exception in the checkout handler."
+    },
+    {
+      "id": "neg-code-question",
+      "expect": "no-fire",
+      "prompt": "What does the retry logic in this client actually do on a 429?"
+    },
+    {
+      "id": "neg-ordinary-build",
+      "expect": "no-fire",
+      "prompt": "Add a login form to my app with email and password fields."
+    },
+    {
+      "id": "neg-prompt-no-quality-bar",
+      "expect": "no-fire",
+      "prompt": "Write me a prompt that summarises my unread emails into three bullets."
+    },
+    {
+      "id": "neg-generic-improve",
+      "expect": "no-fire",
+      "prompt": "Clean up the formatting in this README."
+    }
+  ]
+}

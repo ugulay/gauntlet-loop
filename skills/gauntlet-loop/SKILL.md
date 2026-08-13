@@ -1,6 +1,9 @@
 ---
 name: gauntlet-loop
-description: Turn any quality-sensitive goal into a "Gauntlet Loop" — pick a concrete quality bar the agent can inspect, then write a short Matt Shumer-style prompt that has a lead agent fan out builder/critic subagent pairs and loop until the output beats the bar in blind comparison. Use this whenever the user says "gauntlet loop", or asks for a prompt for Claude Code / Codex / an agent to build, write, design, or research something to a high standard — and also whenever they say things like "make this as good as X", "AAA quality", "beat the competition", "keep iterating until it's perfect", or hand over a task where "good enough" clearly isn't the goal. Prefer this over writing a long detailed spec yourself.
+description: Turns a quality-sensitive goal into a short prompt that makes an agent iterate against a concrete bar — builder/critic subagent pairs, blind A/B against a named reference, looping until the output wins. Delivers the prompt, not the work.
+when_to_use: Any request where quality, not completion, is the point. Trigger phrases - "gauntlet loop"; "as good as <competitor>"; "AAA quality"; "beat the competition"; "keep iterating until it's perfect"; "good enough isn't the goal". Also whenever the user wants a prompt to hand Claude Code, Codex, or another agent to build, write, design, or research something to a high standard. Prefer this over writing a long spec yourself.
+effort: medium
+disallowed-tools: Write, Edit, NotebookEdit
 ---
 
 # Gauntlet Loop
@@ -52,10 +55,12 @@ The prompt must carry these elements and little else:
 3. Decompose into the smallest independently judgeable pieces — agent's choice how
 4. Fan out a **builder** and a **separate critic with fresh context** per piece
 5. Critic inspects the real output, compares directly against the bar, blind A/B where possible, names the single biggest remaining gap, sends it back
-6. Loop until the output wins or the user stops it
+6. Loop until the output wins, with one stopping condition the agent can evaluate without the user watching
 7. After each wave, one agent passes over the whole and reconciles the separately-improved pieces
 8. A live progress page showing the work evolving
 9. A closing line on subagents and reasoning budget (see below)
+
+Element 6 is where the cost lives. The loop has no natural end — a critic can always name a next-biggest gap — so left alone it runs until the user notices. Give it one condition it can check itself. Convergence is the better default: *stop when two consecutive rounds fail to close a gap the critic scores as material*. A round budget also works but is blunter, since it cuts off work that was still improving and keeps going on work that stopped. Either way the condition belongs in the prompt, not only in your hand-off.
 
 Element 7 is the one people leave out. Pieces improved in parallel drift apart — a gun that got better and lighting that got better can still look like they came from different games. A single agent taking in the whole after each wave costs one pass and catches exactly what per-piece critics are structurally blind to.
 
@@ -98,8 +103,9 @@ a separate critic with fresh context. The critic must inspect the actual output,
 compare it directly with the Serum reference — blind A/B where possible — name
 the single biggest remaining gap, and send it back for another round.
 
-Keep looping until our output wins. After each round, have one agent play the
-whole instrument end to end and reconcile anything that stopped fitting
+Keep looping until our output wins, or until two consecutive rounds fail to
+close a gap the critic scores as material. After each round, have one agent play
+the whole instrument end to end and reconcile anything that stopped fitting
 together. Maintain a live progress page showing how each piece is evolving.
 
 Use subagents. Ultrathink when planning the decomposition and when a critic
@@ -108,7 +114,7 @@ reports a gap you have already failed to close twice.
 
 ## Step 4 — Hand off
 
-Tell the user three things and stop: what the bar is, to run `/effort ultracode` before pasting if they are in Claude Code, and that they can stop the run at any point since the loop has no natural termination. If they seem likely to run it unattended, mention that a wall-clock or round budget is worth setting on their side.
+Tell the user three things and stop: what the bar is, to run `/effort ultracode` before pasting if they are in Claude Code, and where the loop stops — the condition you wrote into the prompt, plus the fact that they can halt it earlier. If they will run it unattended, a wall-clock cap on their side is worth setting on top of that condition, since a converging loop can still be an expensive one.
 
 ## Anti-patterns
 
@@ -118,5 +124,6 @@ Tell the user three things and stop: what the bar is, to run `/effort ultracode`
 - **Prescribing the decomposition.** The agent sees the work; you don't.
 - **A friendly critic.** The critic must be a separate agent with fresh context and an adversarial brief, or it will rubber-stamp its own work.
 - **Never reconciling.** Parallel improvement drifts. Without a pass over the whole, you ship pieces that are individually excellent and collectively incoherent.
+- **A loop with no floor.** "Keep going until it wins" with nothing the agent can check itself means it stops when the user notices, which is a budget decision made by accident.
 - **Blanket ultrathink.** Budget goes to planning and to repeated failures, not to every turn.
 - **Doing the task yourself.** The deliverable is the prompt.

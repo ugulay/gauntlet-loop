@@ -4,6 +4,34 @@ All notable changes to this plugin are documented here. The version numbers
 below match `version` in `.claude-plugin/plugin.json` and the marketplace entry —
 users only receive an update when that string changes.
 
+## 1.2.0
+
+Gives the generated loop a floor, cuts the skill's own reasoning cost, and adds
+a way to measure trigger accuracy instead of guessing at it.
+
+- **Stopping condition** added as a required prompt element. The loop has no
+  natural end -- a critic can always name a next-biggest gap -- so a prompt that
+  says only "keep going until it wins" stops when the user notices, making the
+  budget an accident. The generated prompt now carries a condition the agent can
+  evaluate itself, defaulting to convergence: stop when two consecutive rounds
+  fail to close a gap the critic scores as material. Added to the worked example
+  and the anti-patterns, and the hand-off now names where the loop stops.
+- **`effort: medium`** in frontmatter. Writing a dozen-line prompt does not need
+  the reasoning budget the resulting run does. Confirmed at runtime: a turn with
+  the skill active reports `CLAUDE_EFFORT=medium` against `high` without it.
+- **`disallowed-tools: Write, Edit, NotebookEdit`** in frontmatter, so the
+  skill's top anti-pattern -- doing the task instead of writing the prompt -- is
+  enforced by the harness rather than asked for in prose. The restriction covers
+  only the turn that invokes the skill.
+- **`when_to_use` split out of `description`**, with the trigger phrases listed
+  rather than buried in a run-on sentence. Scored 11/12 on the new trigger suite
+  against 11/12 for the previous wording, so this is a structural change with no
+  measured accuracy cost, and 48 characters shorter.
+- **`evals/trigger-cases.json` and `scripts/trigger_eval.py`** added. Seven
+  prompts the skill must fire on, five it must stay quiet for, scored in an
+  isolated throwaway profile so the result reflects the working tree. `--runs`
+  for variance, `--skill-dir` to score an older version for comparison.
+
 ## 1.1.0
 
 Corrects two factual claims about reasoning budget and adds a reconcile step.

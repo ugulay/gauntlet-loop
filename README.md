@@ -77,8 +77,9 @@ a separate critic with fresh context. The critic must inspect the actual output,
 compare it directly with the Serum reference — blind A/B where possible — name
 the single biggest remaining gap, and send it back for another round.
 
-Keep looping until our output wins. After each round, have one agent play the
-whole instrument end to end and reconcile anything that stopped fitting
+Keep looping until our output wins, or until two consecutive rounds fail to
+close a gap the critic scores as material. After each round, have one agent play
+the whole instrument end to end and reconcile anything that stopped fitting
 together. Maintain a live progress page showing how each piece is evolving.
 
 Use subagents. Ultrathink when planning the decomposition and when a critic
@@ -96,7 +97,11 @@ The skill walks four steps:
 3. **Write the prompt** — short. Every detail added is a decision taken away from the agent. It carries the goal, the bar and where to find it, a fan-out into builder/critic pairs with fresh context, a reconcile pass over the whole after each wave, and the loop condition. It deliberately does *not* specify round count, subagent count, file structure, tech stack, or the decomposition.
 4. **Hand off** — name the bar so you can veto it, and note that the loop has no natural termination.
 
-Step 3's reconcile pass is the one people leave out. Pieces improved in parallel drift apart — a gun that got better and lighting that got better can still look like they came from different games. One agent taking in the whole after each wave catches what per-piece critics are structurally blind to.
+Two elements of step 3 are easy to leave out and expensive to skip.
+
+The **reconcile pass**: pieces improved in parallel drift apart — a gun that got better and lighting that got better can still look like they came from different games. One agent taking in the whole after each wave catches what per-piece critics are structurally blind to.
+
+The **stopping condition**: a critic can always name a next-biggest gap, so a loop told only to "keep going until it wins" stops when you notice it, which makes your budget an accident. The generated prompt carries a condition the agent can check itself — by default, *stop when two consecutive rounds fail to close a gap the critic scores as material*. Convergence beats a fixed round budget, which cuts off work that was still improving and keeps paying for work that stopped.
 
 Bars that play the Call-of-Duty role in other domains:
 
@@ -129,6 +134,14 @@ Matt's prompt ends with "use subagents and ultracode." Both words are real, and 
 
 The skill spends that budget selectively rather than blanket-applying it — on planning the decomposition, and on gaps a critic has reported after you've already failed to close them twice. Repeated failure to close the same gap is the signal that the framing is too narrow, which is exactly where extra reasoning earns its cost.
 
+### Why the frontmatter looks like that
+
+Two fields in `SKILL.md` are deliberate:
+
+`effort: medium` — the skill's own job is to write a dozen lines. The one hard judgement in it, picking the bar, is a selection rather than a long derivation, so the turn that writes the prompt doesn't need the reasoning budget the *run* does. Verified rather than assumed: a turn with the skill active reports `CLAUDE_EFFORT=medium` where the same turn without it reports `high`. The deep thinking belongs to the loop the prompt starts, which is why the hand-off tells you to turn on `ultracode` for that.
+
+`disallowed-tools: Write, Edit, NotebookEdit` — the skill's top anti-pattern is doing the task instead of writing the prompt. As prose that is a suggestion; as frontmatter the tools are simply gone for the turn, and the restriction lifts on your next message. The tradeoff is real: "run a gauntlet loop and save it to `brief.md`" won't write the file. Ask for the file in a follow-up message.
+
 ---
 
 ## Anti-patterns the skill guards against
@@ -138,6 +151,7 @@ The skill spends that budget selectively rather than blanket-applying it — on 
 - **A rubric.** Ten weighted criteria produce an agent optimising the rubric.
 - **Prescribing the decomposition.** The agent sees the work; you don't.
 - **A friendly critic.** The critic must be a separate agent with fresh context and an adversarial brief, or it rubber-stamps its own work.
+- **A loop with no floor.** "Keep going until it wins" with nothing the agent can check itself means it stops when you notice, which is a budget decision made by accident.
 - **Blanket `ultrathink`.** Budget goes to planning and to repeated failures, not every turn.
 - **Doing the task yourself.** The deliverable is the prompt.
 
@@ -152,15 +166,42 @@ The skill spends that budget selectively rather than blanket-applying it — on 
 skills/
   gauntlet-loop/
     SKILL.md           # the skill itself
+evals/
+  trigger-cases.json   # prompts the skill must fire on, and must not
 scripts/
   validate.py          # manifest + skill frontmatter checks (stdlib only)
+  trigger_eval.py      # scores trigger accuracy against the cases
 ```
 
-Run the checks locally with `python3 scripts/validate.py`. They also run on every push via GitHub Actions. If you have the Claude Code CLI, `claude plugin validate .` gives you the official validator on top.
+Run the static checks with `python3 scripts/validate.py`. They also run on every push via GitHub Actions. If you have the Claude Code CLI, `claude plugin validate .` gives you the official validator on top.
+
+## Measuring trigger accuracy
+
+A skill's `description` is the only thing that decides when it activates, so editing it is editing behavior. `scripts/trigger_eval.py` scores that behavior instead of guessing at it:
+
+```bash
+python3 scripts/trigger_eval.py            # score the working tree
+python3 scripts/trigger_eval.py --runs 3   # triggering is not deterministic
+```
+
+Nothing needs to be installed first — each run builds a throwaway profile (a fresh `CLAUDE_CONFIG_DIR` plus a project holding only this skill), so the score reflects the working tree rather than whatever else the machine has enabled. `--skill-dir` points it at another copy, which is how you compare two descriptions:
+
+```bash
+mkdir -p /tmp/old/gauntlet-loop
+git show v1.1.0:skills/gauntlet-loop/SKILL.md > /tmp/old/gauntlet-loop/SKILL.md
+python3 scripts/trigger_eval.py --skill-dir /tmp/old/gauntlet-loop
+```
+
+The negative cases are the half that matters. A description that fires on everything is worse than one that fires on nothing, because it hijacks turns that were never about quality.
+
+Each run costs real tokens — one headless agent turn per case, per repetition — so it is a pre-release check, not something to wire into CI.
 
 ## Contributing
 
-Issues and PRs welcome. If you change `SKILL.md`, bump `version` in **both** `.claude-plugin/plugin.json` and the entry in `.claude-plugin/marketplace.json` — users only receive an update when that string changes, and `scripts/validate.py` fails if the two drift apart.
+Issues and PRs welcome. Two things to keep in mind:
+
+- If you change `SKILL.md`, bump `version` in **both** `.claude-plugin/plugin.json` and the entry in `.claude-plugin/marketplace.json`. Users only receive an update when that string changes, and `scripts/validate.py` fails if the two drift apart.
+- If you touch the `description` or `when_to_use` frontmatter, run `scripts/trigger_eval.py` before and after. Those two fields are the skill's activation logic.
 
 ## Credits
 

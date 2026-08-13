@@ -88,6 +88,15 @@ def check_skill(skill_dir: Path) -> None:
     elif len(description) < 40:
         warn(f"{rel}: description is only {len(description)} chars; triggering will be unreliable")
 
+    # description and when_to_use are concatenated into the always-on skill
+    # listing and truncated together at 1,536 characters, without complaint --
+    # so an overlong pair silently drops whichever triggers sit at the end.
+    listing = len(description or "") + len(fields.get("when_to_use") or "")
+    if listing > 1536:
+        error(f"{rel}: description + when_to_use is {listing} chars; the listing truncates at 1536")
+    elif listing > 1400:
+        warn(f"{rel}: description + when_to_use is {listing} chars, close to the 1536 cap")
+
 
 def main() -> int:
     plugin = load_json(ROOT / ".claude-plugin" / "plugin.json")
