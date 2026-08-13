@@ -53,16 +53,23 @@ The prompt must carry these elements and little else:
 4. Fan out a **builder** and a **separate critic with fresh context** per piece
 5. Critic inspects the real output, compares directly against the bar, blind A/B where possible, names the single biggest remaining gap, sends it back
 6. Loop until the output wins or the user stops it
-7. A live progress page showing the work evolving
-8. A closing line on subagents and reasoning budget (see below)
+7. After each wave, one agent passes over the whole and reconciles the separately-improved pieces
+8. A live progress page showing the work evolving
+9. A closing line on subagents and reasoning budget (see below)
+
+Element 7 is the one people leave out. Pieces improved in parallel drift apart — a gun that got better and lighting that got better can still look like they came from different games. A single agent taking in the whole after each wave costs one pass and catches exactly what per-piece critics are structurally blind to.
 
 Do **not** specify: number of rounds, number of subagents, file structure, tech stack (unless the user named one), or the decomposition itself.
 
 Deliver the prompt in a fenced code block so it's one click to copy. Add at most two sentences after it.
 
-### Reasoning budget — get the word right
+### Reasoning budget — get the words right
 
-Matt's prompt ends with "use subagents and ultracode." **"ultracode" is not a real command.** In Claude Code the keyword that raises the thinking budget is **`ultrathink`** (the escalation runs "think" < "think hard" < "ultrathink"). Copying "ultracode" verbatim does nothing.
+Matt's prompt ends with "use subagents and ultracode." Both words are real; both are routinely misused.
+
+**`ultracode` is a setting, not a prompt keyword.** In Claude Code it is a session-only effort level that sends `xhigh` reasoning to the model *and* has the lead agent orchestrate dynamic workflows for substantive tasks — which is the builder/critic fan-out this pattern is trying to produce, so it is worth turning on for a Gauntlet run. It is turned on with `/effort ultracode`, `claude --effort ultracode`, or `--settings '{"ultracode": true}'`, and requires Claude Code v2.1.203 or later. Writing the word into the prompt does not turn it on, so Matt's line does nothing where it sits. Tell the user to flip the setting before they paste, rather than copying the word into the prompt.
+
+**`ultrathink` is a prompt keyword and does work.** Include it anywhere in a prompt and Claude Code adds an in-context instruction to reason harder on that turn; the effort level sent to the API is unchanged. There is no escalation ladder — `think`, `think hard`, and `think more` are passed through as ordinary text and are not recognised as keywords.
 
 Spend the budget where it pays. The loop's work is carried by the builder/critic split and the comparison against the bar, not by deep thinking on every build step. Blanket `ultrathink` burns tokens on routine turns. Default closing line:
 
@@ -73,7 +80,7 @@ reports a gap you have already failed to close twice.
 
 The second condition is deliberate: repeated failure to close the same gap is the signal that the current framing is too narrow, and that is exactly where extra reasoning earns its cost.
 
-For Codex or other agents, `ultrathink` means nothing — the equivalent is a reasoning-effort flag whose name varies by model and version. Say so rather than guessing a flag.
+For Codex or other agents, neither keyword means anything — the equivalent is a reasoning-effort flag whose name varies by model and version. Say so rather than guessing a flag.
 
 ### Example
 
@@ -91,8 +98,9 @@ a separate critic with fresh context. The critic must inspect the actual output,
 compare it directly with the Serum reference — blind A/B where possible — name
 the single biggest remaining gap, and send it back for another round.
 
-Keep looping until our output wins. Maintain a live progress page showing how
-each piece is evolving.
+Keep looping until our output wins. After each round, have one agent play the
+whole instrument end to end and reconcile anything that stopped fitting
+together. Maintain a live progress page showing how each piece is evolving.
 
 Use subagents. Ultrathink when planning the decomposition and when a critic
 reports a gap you have already failed to close twice.
@@ -100,7 +108,7 @@ reports a gap you have already failed to close twice.
 
 ## Step 4 — Hand off
 
-Tell the user two things and stop: what the bar is, and that they can stop the run at any point since the loop has no natural termination. If they seem likely to run it unattended, mention that a wall-clock or round budget is worth setting on their side.
+Tell the user three things and stop: what the bar is, to run `/effort ultracode` before pasting if they are in Claude Code, and that they can stop the run at any point since the loop has no natural termination. If they seem likely to run it unattended, mention that a wall-clock or round budget is worth setting on their side.
 
 ## Anti-patterns
 
@@ -109,5 +117,6 @@ Tell the user two things and stop: what the bar is, and that they can stop the r
 - **A rubric.** Ten weighted criteria produce an agent optimising the rubric. One artifact produces an agent optimising the artifact.
 - **Prescribing the decomposition.** The agent sees the work; you don't.
 - **A friendly critic.** The critic must be a separate agent with fresh context and an adversarial brief, or it will rubber-stamp its own work.
+- **Never reconciling.** Parallel improvement drifts. Without a pass over the whole, you ship pieces that are individually excellent and collectively incoherent.
 - **Blanket ultrathink.** Budget goes to planning and to repeated failures, not to every turn.
 - **Doing the task yourself.** The deliverable is the prompt.

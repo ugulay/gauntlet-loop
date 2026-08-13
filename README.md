@@ -77,8 +77,9 @@ a separate critic with fresh context. The critic must inspect the actual output,
 compare it directly with the Serum reference — blind A/B where possible — name
 the single biggest remaining gap, and send it back for another round.
 
-Keep looping until our output wins. Maintain a live progress page showing how
-each piece is evolving.
+Keep looping until our output wins. After each round, have one agent play the
+whole instrument end to end and reconcile anything that stopped fitting
+together. Maintain a live progress page showing how each piece is evolving.
 
 Use subagents. Ultrathink when planning the decomposition and when a critic
 reports a gap you have already failed to close twice.
@@ -92,8 +93,10 @@ The skill walks four steps:
 
 1. **Pin the goal** — restate it in one sentence concrete enough to be checkable.
 2. **Choose the bar** — the highest-leverage decision. A good bar is *inspectable* (the agent can open, render, read, or run it), *comparable* (same kind of artifact as your output), *above target* (slightly out of reach), and *singular* (one strong comp beats a twelve-criterion rubric — rubrics get gamed, artifacts don't).
-3. **Write the prompt** — short. Every detail added is a decision taken away from the agent. It carries the goal, the bar and where to find it, a fan-out into builder/critic pairs with fresh context, and the loop condition. It deliberately does *not* specify round count, subagent count, file structure, tech stack, or the decomposition.
+3. **Write the prompt** — short. Every detail added is a decision taken away from the agent. It carries the goal, the bar and where to find it, a fan-out into builder/critic pairs with fresh context, a reconcile pass over the whole after each wave, and the loop condition. It deliberately does *not* specify round count, subagent count, file structure, tech stack, or the decomposition.
 4. **Hand off** — name the bar so you can veto it, and note that the loop has no natural termination.
+
+Step 3's reconcile pass is the one people leave out. Pieces improved in parallel drift apart — a gun that got better and lighting that got better can still look like they came from different games. One agent taking in the whole after each wave catches what per-piece critics are structurally blind to.
 
 Bars that play the Call-of-Duty role in other domains:
 
@@ -110,11 +113,21 @@ Bars that play the Call-of-Duty role in other domains:
 
 When no artifact exists to compare against, the skill falls back to a *measurement* that plays the same role — a test suite that must pass, a benchmark to beat, a blind preference test against your current version. Never "make it high quality."
 
-### One correction to the original
+### Getting `ultracode` and `ultrathink` right
 
-Matt's prompt ends with "use subagents and ultracode." **`ultracode` is not a real command.** In Claude Code the keyword that raises the thinking budget is **`ultrathink`** (the escalation runs `think` < `think hard` < `ultrathink`). Copying `ultracode` verbatim does nothing.
+Matt's prompt ends with "use subagents and ultracode." Both words are real, and both are routinely misused.
 
-The skill also spends that budget selectively rather than blanket-applying it — on planning the decomposition, and on gaps a critic has reported after you've already failed to close them twice. Repeated failure to close the same gap is the signal that the framing is too narrow, which is exactly where extra reasoning earns its cost.
+`ultracode` is a **setting, not a prompt keyword**. It's a session-only Claude Code effort level that sends `xhigh` reasoning to the model *and* has the lead agent orchestrate dynamic workflows for substantive tasks — which is precisely the builder/critic fan-out a Gauntlet Loop wants, so it's worth turning on before a run:
+
+```
+/effort ultracode
+```
+
+(also `claude --effort ultracode` at launch, or `--settings '{"ultracode": true}'`; needs Claude Code v2.1.203+). Typing the word into the prompt does *not* turn it on, so the word does nothing where Matt's original puts it. Flip the setting, then paste the prompt.
+
+`ultrathink` **is** a prompt keyword and does work: include it anywhere in a prompt and Claude Code adds an in-context instruction to reason harder on that turn, though the effort level sent to the API is unchanged. There's no escalation ladder — `think`, `think hard`, and `think more` are passed through as ordinary text and aren't recognised as keywords.
+
+The skill spends that budget selectively rather than blanket-applying it — on planning the decomposition, and on gaps a critic has reported after you've already failed to close them twice. Repeated failure to close the same gap is the signal that the framing is too narrow, which is exactly where extra reasoning earns its cost.
 
 ---
 
