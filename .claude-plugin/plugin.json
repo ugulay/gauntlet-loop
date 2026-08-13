@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "gauntlet-loop",
   "displayName": "Gauntlet Loop",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "description": "Turn any quality-sensitive goal into a Gauntlet Loop: pick a concrete quality bar the agent can inspect, then write a short prompt that fans out builder/critic subagent pairs and loops until the output beats the bar in blind comparison.",
   "author": {
     "name": "ugulay",

@@ -72,10 +72,12 @@ The bar: Serum's factory presets. Render your output to audio and compare
 against real Serum renders of the same patch — spectrum, envelope, and by ear.
 
 Break this into the smallest pieces that can be improved and judged
-independently. You decide what those are. For each one, fan out a builder and
-a separate critic with fresh context. The critic must inspect the actual output,
-compare it directly with the Serum reference — blind A/B where possible — name
-the single biggest remaining gap, and send it back for another round.
+independently. You decide what those are. For each one, keep a builder alive
+across rounds and spawn a fresh critic every round. The critic must inspect the
+actual output, compare it directly with the Serum reference — blind A/B where
+possible — name the single biggest remaining gap, and send it back to its
+builder for another round. Keep the front of every brief identical and start one
+agent of a wave before the rest, so they share context instead of each rebuilding it.
 
 Keep looping until our output wins, or until two consecutive rounds fail to
 close a gap the critic scores as material. After each round, have one agent play
@@ -97,7 +99,9 @@ The skill walks four steps:
 3. **Write the prompt** — short. Every detail added is a decision taken away from the agent. It carries the goal, the bar and where to find it, a fan-out into builder/critic pairs with fresh context, a reconcile pass over the whole after each wave, and the loop condition. It deliberately does *not* specify round count, subagent count, file structure, tech stack, or the decomposition.
 4. **Hand off** — name the bar so you can veto it, and note that the loop has no natural termination.
 
-Two elements of step 3 are easy to leave out and expensive to skip.
+Three elements of step 3 are easy to get wrong and expensive to skip.
+
+The **builder/critic asymmetry**: the builder stays alive across rounds, the critic is fresh every round. A builder that persists stops re-reading the same files and re-deriving the same context each time — the documented advantage of long-lived agents over spawn-and-block, and it also remembers what it already ruled out. A critic that persists defends the verdict it gave last time, which is the friendly-critic failure by another route. Two mechanics follow from wanting one brief read many times: keep the front of every brief identical (bar, protocol, report format) with only the piece-specific task at the end, and start one agent of a wave before launching the rest — shared context becomes reusable only once the first agent has begun, so simultaneous starts all pay full price for the same thing.
 
 The **reconcile pass**: pieces improved in parallel drift apart — a gun that got better and lighting that got better can still look like they came from different games. One agent taking in the whole after each wave catches what per-piece critics are structurally blind to.
 
@@ -150,7 +154,8 @@ Two fields in `SKILL.md` are deliberate:
 - **A vague bar.** "Compare it to good AAA games" gives the critic nothing to open. Name the game, the page, the doc.
 - **A rubric.** Ten weighted criteria produce an agent optimising the rubric.
 - **Prescribing the decomposition.** The agent sees the work; you don't.
-- **A friendly critic.** The critic must be a separate agent with fresh context and an adversarial brief, or it rubber-stamps its own work.
+- **A friendly critic.** The critic must be a separate agent with fresh context and an adversarial brief, or it rubber-stamps its own work — and a critic reused across rounds fails the same way, defending last round's verdict.
+- **Rebuilding the builder every round.** A builder spawned fresh each round re-reads what it already knew and re-tries what it already ruled out. Only the critic needs amnesia.
 - **A loop with no floor.** "Keep going until it wins" with nothing the agent can check itself means it stops when you notice, which is a budget decision made by accident.
 - **Blanket `ultrathink`.** Budget goes to planning and to repeated failures, not every turn.
 - **Doing the task yourself.** The deliverable is the prompt.

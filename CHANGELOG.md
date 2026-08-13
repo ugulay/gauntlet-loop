@@ -4,6 +4,25 @@ All notable changes to this plugin are documented here. The version numbers
 below match `version` in `.claude-plugin/plugin.json` and the marketplace entry —
 users only receive an update when that string changes.
 
+## 1.3.0
+
+Splits builder and critic lifetimes, and stops the fan-out paying repeatedly
+for context it could share.
+
+- **Builders persist across rounds; critics stay fresh.** 1.2.x read as though
+  both were respawned each round, which makes the builder re-read files it had
+  already read and re-try approaches it had already ruled out. Long-lived agents
+  keep their context instead of re-establishing it per subtask. The critic keeps
+  the opposite rule for the reason the skill already gives: one that carries its
+  previous verdict anchors to it, which is the friendly-critic failure by another
+  route. Added to the element list, the worked example, and the anti-patterns.
+- **Shared prefix and staggered launch.** Two mechanics follow from wanting one
+  brief read many times: keep the front of every brief identical (bar, protocol,
+  report format) with only the piece-specific task at the end, and start one
+  agent of a wave before launching the rest, since shared context becomes
+  reusable only once the first agent has begun. Simultaneous starts all pay full
+  price for the same thing.
+
 ## 1.2.1
 
 Makes the skill portable outside Claude Code.

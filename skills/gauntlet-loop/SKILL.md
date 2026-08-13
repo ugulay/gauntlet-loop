@@ -53,14 +53,16 @@ The prompt must carry these elements and little else:
 1. The goal, stated ambitiously
 2. The bar, named specifically, with where to find it
 3. Decompose into the smallest independently judgeable pieces — agent's choice how
-4. Fan out a **builder** and a **separate critic with fresh context** per piece
+4. Per piece, a **builder that stays alive across rounds** and a **separate critic with fresh context every round**
 5. Critic inspects the real output, compares directly against the bar, blind A/B where possible, names the single biggest remaining gap, sends it back
 6. Loop until the output wins, with one stopping condition the agent can evaluate without the user watching
 7. After each wave, one agent passes over the whole and reconciles the separately-improved pieces
 8. A live progress page showing the work evolving
 9. A closing line on subagents and reasoning budget (see below)
 
-Element 6 is where the cost lives. The loop has no natural end — a critic can always name a next-biggest gap — so left alone it runs until the user notices. Give it one condition it can check itself. Convergence is the better default: *stop when two consecutive rounds fail to close a gap the critic scores as material*. A round budget also works but is blunter, since it cuts off work that was still improving and keeps going on work that stopped. Either way the condition belongs in the prompt, not only in your hand-off.
+Element 4's asymmetry is deliberate, and it decides most of what the run costs. A builder that survives the round keeps what it already tried, so it stops re-reading the same files and re-deriving the same context every time — the documented advantage of long-lived agents over spawn-and-block. A critic must not survive: one carrying its own previous verdict anchors to it, which is the friendly-critic failure arriving by a different road. Two mechanics follow from wanting the same brief read many times. Keep the front of every brief identical — bar, comparison protocol, report format — with only the piece-specific task at the end, so agents share a prefix instead of each paying for their own. And start one agent of a wave before launching the rest: a shared context becomes reusable only once the first agent has begun, so simultaneous starts all pay full price for the same thing.
+
+Element 6 is where the rest of the cost lives. The loop has no natural end — a critic can always name a next-biggest gap — so left alone it runs until the user notices. Give it one condition it can check itself. Convergence is the better default: *stop when two consecutive rounds fail to close a gap the critic scores as material*. A round budget also works but is blunter, since it cuts off work that was still improving and keeps going on work that stopped. Either way the condition belongs in the prompt, not only in your hand-off.
 
 Element 7 is the one people leave out. Pieces improved in parallel drift apart — a gun that got better and lighting that got better can still look like they came from different games. A single agent taking in the whole after each wave costs one pass and catches exactly what per-piece critics are structurally blind to.
 
@@ -98,10 +100,12 @@ The bar: Serum's factory presets. Render your output to audio and compare
 against real Serum renders of the same patch — spectrum, envelope, and by ear.
 
 Break this into the smallest pieces that can be improved and judged
-independently. You decide what those are. For each one, fan out a builder and
-a separate critic with fresh context. The critic must inspect the actual output,
-compare it directly with the Serum reference — blind A/B where possible — name
-the single biggest remaining gap, and send it back for another round.
+independently. You decide what those are. For each one, keep a builder alive
+across rounds and spawn a fresh critic every round. The critic must inspect the
+actual output, compare it directly with the Serum reference — blind A/B where
+possible — name the single biggest remaining gap, and send it back to its
+builder for another round. Keep the front of every brief identical and start one
+agent of a wave before the rest, so they share context instead of each rebuilding it.
 
 Keep looping until our output wins, or until two consecutive rounds fail to
 close a gap the critic scores as material. After each round, have one agent play
@@ -122,7 +126,8 @@ Tell the user three things and stop: what the bar is, to run `/effort ultracode`
 - **A vague bar.** "Compare it to good AAA games" gives the critic nothing to open. Name the game, the page, the doc.
 - **A rubric.** Ten weighted criteria produce an agent optimising the rubric. One artifact produces an agent optimising the artifact.
 - **Prescribing the decomposition.** The agent sees the work; you don't.
-- **A friendly critic.** The critic must be a separate agent with fresh context and an adversarial brief, or it will rubber-stamp its own work.
+- **A friendly critic.** The critic must be a separate agent with fresh context and an adversarial brief, or it will rubber-stamp its own work. A critic reused across rounds fails the same way, defending the verdict it gave last time.
+- **Rebuilding the builder every round.** A builder spawned fresh each round re-reads what it already knew and re-tries what it already ruled out. Persistence is the cheaper and the better-informed option; only the critic needs amnesia.
 - **Never reconciling.** Parallel improvement drifts. Without a pass over the whole, you ship pieces that are individually excellent and collectively incoherent.
 - **A loop with no floor.** "Keep going until it wins" with nothing the agent can check itself means it stops when the user notices, which is a budget decision made by accident.
 - **Blanket ultrathink.** Budget goes to planning and to repeated failures, not to every turn.
