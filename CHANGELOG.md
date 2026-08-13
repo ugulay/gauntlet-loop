@@ -4,6 +4,26 @@ All notable changes to this plugin are documented here. The version numbers
 below match `version` in `.claude-plugin/plugin.json` and the marketplace entry —
 users only receive an update when that string changes.
 
+## 1.6.0
+
+Guards the two ways an unattended loop fails on current frontier models.
+
+- **Progress claims must cite their evidence.** A long autonomous run drifts
+  toward optimistic status: you return to "all pieces converged" that no critic
+  ever said. Requiring every claim to point at a tool result from the run nearly
+  eliminates it, and a Gauntlet Loop already has that evidence sitting in the
+  verdicts. Added as an anti-pattern too.
+- **Don't end a turn describing the next step.** Deep into a long session an
+  agent can state its intent instead of acting on it, or ask permission nobody
+  is there to give — either way the run is over with nothing announcing it.
+- Both lines go in the prompt **only when the run is unattended**, and the
+  hand-off now notes that a long silence on a hard piece is usually work rather
+  than a stall.
+- A prompt audit of the skill body found nothing else worth removing: no
+  pressure-language density, no scaffolds the API has since replaced, no word
+  caps, no pinned model names outside the `ultracode` version requirement, and
+  every prohibition carrying its reason. Left as-is rather than cut for length.
+
 ## 1.5.0
 
 Removes the supervised shape added in 1.4.0. It was a mistake.

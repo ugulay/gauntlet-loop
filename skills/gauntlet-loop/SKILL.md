@@ -89,6 +89,23 @@ The second condition is deliberate: repeated failure to close the same gap is th
 
 For Codex or other agents, neither keyword means anything — the equivalent is a reasoning-effort flag whose name varies by model and version. Say so rather than guessing a flag.
 
+### Unattended runs need two more lines
+
+A loop nobody is watching fails in two ways a watched one doesn't, and both are cheap to prevent.
+
+**It reports work it didn't do.** Long autonomous runs drift toward optimistic status, and you come back to "all pieces converged" that no critic ever said. Requiring every claim to point at a tool result from the run nearly eliminates it — and a Gauntlet Loop has the evidence sitting right there, in the verdicts.
+
+**It stops without stopping.** Deep into a long session an agent can end a turn describing the step it is about to take instead of taking it, or ask permission nobody is there to give. Either way the run is over and nothing announces it.
+
+Add these lines to the prompt only when the run is unattended:
+
+```
+Nobody is watching this run. Before reporting a piece as converged, point to the
+critic verdict that says so. If your next step is a tool call, make it — don't
+end a turn describing what you are about to do, and don't ask permission for
+work the goal already covers.
+```
+
 ### Example
 
 Goal: *a browser-based synth that sounds professional.*
@@ -112,13 +129,17 @@ close a gap the critic scores as material. After each round, have one agent play
 the whole instrument end to end and reconcile anything that stopped fitting
 together. Maintain a live progress page showing how each piece is evolving.
 
+Nobody is watching this run. Before reporting a piece as converged, point to the
+critic verdict that says so. If your next step is a tool call, make it — don't
+end a turn describing what you are about to do.
+
 Use subagents. Ultrathink when planning the decomposition and when a critic
 reports a gap you have already failed to close twice.
 ```
 
 ## Step 4 — Hand off
 
-Tell the user three things and stop: what the bar is, to run `/effort ultracode` before pasting if they are in Claude Code, and where the loop stops — the condition you wrote into the prompt, plus the fact that they can halt it earlier. If they will run it unattended, a wall-clock cap on their side is worth setting on top of that condition, since a converging loop can still be an expensive one.
+Tell the user three things and stop: what the bar is, to run `/effort ultracode` before pasting if they are in Claude Code, and where the loop stops — the condition you wrote into the prompt, plus the fact that they can halt it earlier. If they will run it unattended, a wall-clock cap on their side is worth setting on top of that condition, since a converging loop can still be an expensive one, and a single turn on a hard piece can run for many minutes — a long silence is usually work, not a stall.
 
 ## Anti-patterns
 
@@ -128,6 +149,7 @@ Tell the user three things and stop: what the bar is, to run `/effort ultracode`
 - **Prescribing the decomposition.** The agent sees the work; you don't.
 - **A friendly critic.** The critic must be a separate agent with fresh context and an adversarial brief, or it will rubber-stamp its own work. A critic reused across rounds fails the same way, defending the verdict it gave last time.
 - **Rebuilding the builder every round.** A builder spawned fresh each round re-reads what it already knew and re-tries what it already ruled out. Persistence is the cheaper and the better-informed option; only the critic needs amnesia.
+- **Trusting an unwatched status report.** A long run left alone drifts optimistic. Make every convergence claim cite the verdict behind it, or you will read a summary rather than a result.
 - **Never reconciling.** Parallel improvement drifts. Without a pass over the whole, you ship pieces that are individually excellent and collectively incoherent.
 - **A loop with no floor.** "Keep going until it wins" with nothing the agent can check itself means it stops when the user notices, which is a budget decision made by accident.
 - **Blanket ultrathink.** Budget goes to planning and to repeated failures, not to every turn.

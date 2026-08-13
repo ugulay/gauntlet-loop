@@ -84,6 +84,10 @@ close a gap the critic scores as material. After each round, have one agent play
 the whole instrument end to end and reconcile anything that stopped fitting
 together. Maintain a live progress page showing how each piece is evolving.
 
+Nobody is watching this run. Before reporting a piece as converged, point to the
+critic verdict that says so. If your next step is a tool call, make it — don't
+end a turn describing what you are about to do.
+
 Use subagents. Ultrathink when planning the decomposition and when a critic
 reports a gap you have already failed to close twice.
 ```
@@ -104,6 +108,8 @@ Three elements of step 3 are easy to get wrong and expensive to skip.
 The **builder/critic asymmetry**: the builder stays alive across rounds, the critic is fresh every round. A builder that persists stops re-reading the same files and re-deriving the same context each time — the documented advantage of long-lived agents over spawn-and-block, and it also remembers what it already ruled out. A critic that persists defends the verdict it gave last time, which is the friendly-critic failure by another route. Two mechanics follow from wanting one brief read many times: keep the front of every brief identical (bar, protocol, report format) with only the piece-specific task at the end, and start one agent of a wave before launching the rest — shared context becomes reusable only once the first agent has begun, so simultaneous starts all pay full price for the same thing.
 
 The **reconcile pass**: pieces improved in parallel drift apart — a gun that got better and lighting that got better can still look like they came from different games. One agent taking in the whole after each wave catches what per-piece critics are structurally blind to.
+
+The **unattended-run guards**: a loop nobody is watching fails in two ways a watched one doesn't. It drifts toward optimistic status, so you come back to "all pieces converged" that no critic ever said — the fix is making every claim cite the verdict behind it, and a Gauntlet Loop has that evidence already. And deep into a long session it can end a turn describing its next step instead of taking it, which ends the run with nothing announcing it. Both go in the prompt only when the run is unattended.
 
 The **stopping condition**: a critic can always name a next-biggest gap, so a loop told only to "keep going until it wins" stops when you notice it, which makes your budget an accident. The generated prompt carries a condition the agent can check itself — by default, *stop when two consecutive rounds fail to close a gap the critic scores as material*. Convergence beats a fixed round budget, which cuts off work that was still improving and keeps paying for work that stopped.
 
