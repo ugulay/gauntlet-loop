@@ -156,6 +156,8 @@ A Gauntlet Loop is a long, unattended, tool-heavy run, which puts it in the blas
 
 **Watch delegation, don't encourage it.** Opus 5 reaches for subagents more readily than Opus 4.8 did, which is the reverse of what older guidance assumed. If you carried over any "delegate more" language, drop it. The loop's own structure already bounds agent count at roughly one builder and one critic per piece; anything beyond that is spend without a matching artifact.
 
+The failure this produces is worth naming, because it was measured rather than guessed. Given a one-line goal and `ultracode` — no Gauntlet prompt at all — the lead fanned out on its own, spawning a draft/critique/revise/verify workflow with three critic lenses. It then announced it would report back once that finished, and ended its turn. The harness recorded the turn as a success. The target file had never been touched. So `ultracode`'s orchestration is real and arrives unprompted, but it is not a substitute for the unattended guards: the one that closes this is *work you handed to a subagent is not finished until you have collected its result and confirmed the files changed*, which the skill now writes into every unattended prompt.
+
 **Expect longer written output.** Both the responses and the files these models write to disk run longer than on earlier models — the live progress page is the usual casualty, quietly growing into a document nobody reads. If it matters, say so in the prompt; `effort` will not shorten visible output, only prompting will.
 
 **Rate limits are a separate bucket.** Opus 5 does not draw from the combined Opus 4.x pool. A long fan-out can hit a ceiling you thought you had headroom under, so check your tier's Opus 5 limits before starting an overnight run.

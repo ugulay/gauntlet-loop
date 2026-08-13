@@ -4,6 +4,42 @@ All notable changes to this plugin are documented here. The version numbers
 below match `version` in `.claude-plugin/plugin.json` and the marketplace entry —
 users only receive an update when that string changes.
 
+## 1.7.0
+
+Closes a hole in the unattended guards that a three-arm probe found.
+
+- **Delegated work must be collected.** 1.6.0's guard says not to end a turn
+  describing the next step. An agent can satisfy that and still fail the same
+  way: fan the work out, announce it will report back when the subagents finish,
+  and end the turn there. That is not describing a next step — it is waiting —
+  so the wording did not catch it. The unattended block and the worked example
+  now add: *work you handed to a subagent is not finished until you have
+  collected its result and confirmed the files changed; never end a turn waiting
+  on it.* The matching anti-pattern gained the delegation variant, including the
+  detail that makes it expensive — the harness records that turn as a success.
+- **Measured, not reasoned.** Three arms against the same target and bar, each
+  capped at five minutes: `ultracode` plus the Gauntlet prompt, default effort
+  plus the same prompt, and `ultracode` plus a one-line goal. `Task` and
+  `Workflow` were available to all three, confirmed from each session's init
+  event, so fan-out was possible everywhere.
+  - The bare arm orchestrated on its own — a draft/critique/revise/verify
+    workflow with three critic lenses — then ended `subtype: success`,
+    `is_error: false`, with the target file untouched and a closing line of "I'll
+    wait for the workflow to complete before reporting results." That single
+    result is what this release is built on, and it is not a small-sample
+    inference: the transcript is unambiguous.
+  - So `ultracode`'s orchestration claim in `SKILL.md` and the README holds. It
+    is real, and it arrives without being asked for. What it does not bring is
+    the discipline to finish, which is the part this skill supplies.
+- **What the probe did not settle**, recorded so it isn't mistaken for settled.
+  No arm produced output inside the cap — grounding alone ran 150–200 seconds —
+  so the run says nothing about final quality, and the effort sweep is still
+  untested. The two prompted arms had not fanned out when time ran out, but both
+  were still grounding and the default-effort arm's own narration named the
+  builder/critic fan-out as its next move, so this is a slower runway, not
+  suppression. Deeper grounding is what the prompt asks for: the prompted arms
+  fetched 10–11 pages against the bare arm's 7.
+
 ## 1.6.1
 
 - **README: a "Running on Opus 5 and Fable 5" section.** Documents the subset

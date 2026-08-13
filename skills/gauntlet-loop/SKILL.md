@@ -95,7 +95,7 @@ A loop nobody is watching fails in two ways a watched one doesn't, and both are 
 
 **It reports work it didn't do.** Long autonomous runs drift toward optimistic status, and you come back to "all pieces converged" that no critic ever said. Requiring every claim to point at a tool result from the run nearly eliminates it — and a Gauntlet Loop has the evidence sitting right there, in the verdicts.
 
-**It stops without stopping.** Deep into a long session an agent can end a turn describing the step it is about to take instead of taking it, or ask permission nobody is there to give. Either way the run is over and nothing announces it.
+**It stops without stopping.** Deep into a long session an agent can end a turn describing the step it is about to take instead of taking it, or ask permission nobody is there to give. The expensive variant is delegation: it fans the work out, announces it will report back once the subagents finish, and ends the turn there. The harness records that turn as a success, so nothing anywhere says the files were never written.
 
 Add these lines to the prompt only when the run is unattended:
 
@@ -103,7 +103,9 @@ Add these lines to the prompt only when the run is unattended:
 Nobody is watching this run. Before reporting a piece as converged, point to the
 critic verdict that says so. If your next step is a tool call, make it — don't
 end a turn describing what you are about to do, and don't ask permission for
-work the goal already covers.
+work the goal already covers. Work you handed to a subagent is not finished
+until you have collected its result and confirmed the files changed; never end
+a turn waiting on it.
 ```
 
 ### Example
@@ -131,7 +133,9 @@ together. Maintain a live progress page showing how each piece is evolving.
 
 Nobody is watching this run. Before reporting a piece as converged, point to the
 critic verdict that says so. If your next step is a tool call, make it — don't
-end a turn describing what you are about to do.
+end a turn describing what you are about to do. Work you handed to a subagent is
+not finished until you have collected its result and confirmed the files
+changed; never end a turn waiting on it.
 
 Use subagents. Ultrathink when planning the decomposition and when a critic
 reports a gap you have already failed to close twice.
