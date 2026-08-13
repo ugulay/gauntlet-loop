@@ -4,6 +4,22 @@ All notable changes to this plugin are documented here. The version numbers
 below match `version` in `.claude-plugin/plugin.json` and the marketplace entry —
 users only receive an update when that string changes.
 
+## 1.4.0
+
+Adds a supervised shape for runs the user will be watching anyway.
+
+- **Supervised prompts.** Most of the prompt's elements — decomposition, fan-out,
+  reconcile pass, progress page, stopping condition — exist because nobody is
+  watching. A user at the keyboard is a better stopping condition than any rule
+  the prompt can carry, and a cheaper filter than a critic that judges every
+  piece every round. The supervised shape keeps only the bar and the critic:
+  one piece at a time, builder works, fresh critic names the gap, the user calls
+  the next round. Roughly half the cost of an autonomous run, and the half it
+  drops is critics grading work the user would have waved through.
+- **The skill now asks which shape** when it isn't obvious, since the answer
+  changes the prompt more than the bar does. Step 4 skips the `ultracode`
+  hand-off for a supervised prompt, which does not fan out.
+
 ## 1.3.0
 
 Splits builder and critic lifetimes, and stops the fan-out paying repeatedly
